@@ -1,0 +1,52 @@
+{
+  "name": "@fazpi-ai/sdk",
+  "version": "0.1.0",
+  "type": "module",
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "pnpm run build && node --test tests/*.test.mjs",
+    "prepack": "pnpm run build"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/node": "24.19.4"
+  },
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "description": "Official backend TypeScript and JavaScript SDK for the Fazpi API.",
+  "license": "MIT",
+  "author": "Fazpi AI",
+  "homepage": "https://github.com/fazpi-ai/sdk#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fazpi-ai/sdk.git",
+    "directory": "typescript"
+  },
+  "bugs": {
+    "url": "https://github.com/fazpi-ai/sdk/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "fazpi",
+    "ai",
+    "agents",
+    "sdk",
+    "typescript"
+  ]
+}

@@ -1,0 +1,38 @@
+name: SDK checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  release-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.23.x'
+          cache: false
+      - run: npm install --global pnpm@12.9.1
+      - run: bash scripts/check-release.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdk-0.1.0-candidate
+          path: |
+            .release/*.tgz
+            .release/npm-pack.json
+  node20-compatibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm --prefix typescript install --ignore-scripts --no-audit --no-fund
+      - run: npm --prefix typescript run build
+      - run: node --test typescript/tests/*.test.mjs

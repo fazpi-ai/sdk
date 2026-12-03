@@ -1,0 +1,23 @@
+# Local hidden state is excluded; CI and this ignore file are the only exceptions.
+.*
+!.gitignore
+!.github/
+.github/*
+!.github/workflows/
+.github/workflows/*
+!.github/workflows/ci.yml
+
+node_modules/
+dist/
+coverage/
+*.tgz
+*.log
+*.pem
+*.key
+*.p12
+*.pfx
+credentials*
+secrets*
+# Internal development/deployment notes are deliberately local-only.
+IMPLEMENTATION_PLAN.md
+RELEASE.md
