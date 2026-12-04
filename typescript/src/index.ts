@@ -1,6 +1,6 @@
 export type {
-  Target, Agent, Conversation, Message, RunStatus, APIErrorBody, Run,
-  MessagePage, CreateConversation, CreateMessage, PublicEvent, Activity,
+  Target, Agent, Conversation, Message, File, RunStatus, APIErrorBody, Run,
+  MessagePage, CreateConversation, CreateMessage, InputFile, PublicEvent, Activity,
 } from './types.js';
 
 export { Fazpi, default } from './client.js';

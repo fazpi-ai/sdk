@@ -32,7 +32,7 @@ test('resume uses the same conversation resource and send is idempotent', () => 
   const send = contract.paths['/conversations/{conversation_id}/messages'].post;
   assert.ok(send.parameters.some(p => p.in === 'header' && p.name === 'Idempotency-Key' && p.required));
   assert.equal(contract.components.schemas.CreateMessage.additionalProperties, false);
-  assert.deepEqual(Object.keys(contract.components.schemas.CreateMessage.properties), ['text']);
+  assert.deepEqual(Object.keys(contract.components.schemas.CreateMessage.properties), ['text', 'files']);
   assert.equal(contract.components.schemas.PublicEvent.properties.id.type, 'string');
 });
 test('backend-only API exposes progress states and resumable streams without internals', () => {

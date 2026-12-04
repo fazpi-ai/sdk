@@ -2,7 +2,9 @@
 export type Target = { type: 'agent' | 'group'; id: string };
 export interface Agent { id: string; name: string }
 export interface Conversation { id: string; target: Target; created_at: string }
+export interface File { id: string; name: string; media_type: string; size: number }
 export interface Message {
+  files?: File[];
   incomplete?: boolean;
   id: string;
   conversation_id: string;
@@ -22,7 +24,9 @@ export interface Run {
 }
 export interface MessagePage { data: Message[]; next_cursor: string | null }
 export interface CreateConversation { subject_id: string; target: Target }
-export interface CreateMessage { text: string }
+/** Up to five PDFs, 10 MiB per PDF, 20 MiB combined. content_base64 is standard base64 without a data URL prefix. */
+export interface InputFile { name: string; content_base64: string }
+export interface CreateMessage { text: string; files?: InputFile[] }
 /** Keep persisted cursor IDs as strings; JavaScript numbers can lose precision. */
 export interface PublicEvent {
   id: string;

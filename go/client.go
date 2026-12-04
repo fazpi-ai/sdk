@@ -184,7 +184,7 @@ func (c *Client) request(ctx context.Context, method, path string, query url.Val
 		}
 		req.Header.Set("Authorization", "Bearer "+c.key)
 		req.Header.Set("Accept", "application/json")
-		req.Header.Set("X-Fazpi-SDK", "go/0.1.0")
+		req.Header.Set("X-Fazpi-SDK", "go/0.2.0")
 		if stream {
 			req.Header.Set("Accept", "text/event-stream")
 		}

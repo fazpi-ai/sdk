@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+- Send up to five PDFs with a message, including file-only turns (10 MiB per PDF,
+  20 MiB combined). The server stores files atomically with idempotent messages.
+- Go and TypeScript input types and safe file metadata in history and SSE.
+- Requires the matching PDF-capable Fazpi server deployment.
+
 ## 0.1.0
 
 First backend-only Go and TypeScript/JavaScript SDK release.

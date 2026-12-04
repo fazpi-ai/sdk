@@ -16,7 +16,14 @@ type Conversation struct {
 	Target    Target    `json:"target"`
 	CreatedAt time.Time `json:"created_at"`
 }
+type File struct {
+	ID        string `json:"id"`
+	Name      string `json:"name"`
+	MediaType string `json:"media_type"`
+	Size      int64  `json:"size"`
+}
 type Message struct {
+	Files          []File    `json:"files,omitempty"`
 	Incomplete     bool      `json:"incomplete,omitempty"`
 	ID             string    `json:"id"`
 	ConversationID string    `json:"conversation_id"`
@@ -56,8 +63,15 @@ type CreateConversationParams struct {
 	SubjectID string `json:"subject_id"`
 	Target    Target `json:"target"`
 }
+
+// InputFile contains PDF bytes; encoding/json encodes Content as standard base64.
+type InputFile struct {
+	Name    string `json:"name"`
+	Content []byte `json:"content_base64"`
+}
 type CreateMessageParams struct {
-	Text string `json:"text"`
+	Text  string      `json:"text"`
+	Files []InputFile `json:"files,omitempty"`
 }
 
 // PublicEvent.ID is a string so event cursors never lose integer precision.

@@ -1,11 +1,11 @@
 # Fazpi SDK
 
-Official backend clients for the Fazpi API: **TypeScript/JavaScript on Node.js 20+** and **Go 1.23+**. Version **0.1.0**, MIT licensed.
+Official backend clients for the Fazpi API: **TypeScript/JavaScript on Node.js 20+** and **Go 1.23+**. Version **0.2.0**, MIT licensed.
 
 | Client | Install |
 | --- | --- |
-| TypeScript / JavaScript | `npm install @fazpi-ai/sdk@0.1.0` |
-| Go | `go get github.com/fazpi-ai/sdk/go@v0.1.0` |
+| TypeScript / JavaScript | `npm install @fazpi-ai/sdk@0.2.0` |
+| Go | `go get github.com/fazpi-ai/sdk/go@v0.2.0` |
 
 ## Supported features
 
@@ -121,3 +121,33 @@ bash scripts/check-release.sh
 The check builds/tests both SDKs, vets Go, audits the npm tarball and verifies package-name imports from a clean temporary project. It never publishes. The clients have also been validated against the real Fazpi runtime, including agent/group inference, clock tools and cross-language conversation recall with Claude Sonnet 5.5.
 
 See [OpenAPI](openapi.json), [changelog](CHANGELOG.md), [release procedure](RELEASING.md) and [license](LICENSE). The server implementation and business logic are maintained separately; this repository contains only public clients, types, tests, examples and their API contract.
+
+## Send PDF attachments
+
+The PDF-capable server accepts up to five PDFs and 20 MiB combined per message (10 MiB per PDF).
+Send text, files, or both; use `text: ""` for a PDF-only message. Filenames must
+end in `.pdf`, contain no directories, and the bytes must identify a PDF.
+Files are stored privately with the conversation and committed atomically with
+the user message. Reuse the same idempotency key and payload when retrying.
+
+```ts
+import { readFile } from 'node:fs/promises';
+await client.conversations.messages.create(conversationID, {
+  text: 'Resume este documento',
+  files: [{ name: 'documento.pdf', content_base64: (await readFile('documento.pdf')).toString('base64') }],
+}, { idempotencyKey: 'documento-001' });
+```
+
+```go
+pdf, err := os.ReadFile("documento.pdf")
+if err != nil { return err }
+run, err := client.CreateMessage(ctx, conversationID, fazpi.CreateMessageParams{
+    Text: "Resume este documento",
+    Files: []fazpi.InputFile{{Name: "documento.pdf", Content: pdf}},
+}, fazpi.RequestOptions{IdempotencyKey: "documento-001"})
+```
+
+Go encodes `Content` as standard base64 automatically. TypeScript expects standard
+base64 without a `data:` prefix. History and message events expose `files` metadata
+(`id`, `name`, `media_type`, `size`), never the private storage location or bytes.
+PDF support was introduced in v0.2.0 and requires the matching PDF-capable server.

@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Fazpi public inference API",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "Backend-only public inference API v0.1.0. API base includes /api/v1 and any deployment prefix. No browser credentials or remote browser control."
   },
   "servers": [
@@ -982,6 +982,12 @@
           "incomplete": {
             "type": "boolean",
             "description": "Persisted partial reply after interruption; never presented as a completed message."
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/File"
+            }
           }
         },
         "required": [
@@ -1117,14 +1123,22 @@
         "properties": {
           "text": {
             "type": "string",
-            "minLength": 1,
+            "minLength": 0,
             "maxLength": 8000
+          },
+          "files": {
+            "type": "array",
+            "maxItems": 5,
+            "items": {
+              "$ref": "#/components/schemas/InputFile"
+            }
           }
         },
         "required": [
           "text"
         ],
-        "additionalProperties": false
+        "additionalProperties": false,
+        "description": "Send text, PDF files, or both. At least one is required. Up to five PDFs, 10 MiB per PDF, 20 MiB combined. Files and message share one atomic idempotent operation."
       },
       "PublicEvent": {
         "type": "object",
@@ -1220,6 +1234,51 @@
           "label"
         ],
         "additionalProperties": false
+      },
+      "InputFile": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "content_base64"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 255,
+            "description": "PDF filename without directory components."
+          },
+          "content_base64": {
+            "type": "string",
+            "format": "byte",
+            "description": "PDF bytes as standard base64; maximum 10 MiB per PDF, 20 MiB combined per message."
+          }
+        }
+      },
+      "File": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "media_type",
+          "size"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "media_type": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer"
+          }
+        }
       }
     }
   }

@@ -60,3 +60,16 @@ test('bounded response and resource IDs prevent unbounded reads and path injecti
   assert.throws(()=>new Fazpi({apiKey,baseURL:'http://example.com'}),TypeError);
   assert.throws(()=>new Fazpi({apiKey:'bad',baseURL:'https://example.com'}),TypeError);
 });
+
+test('sends PDF-only messages and retains bytes on retry', async t => {
+ const calls=[];
+ const content=Buffer.from('%PDF-1.7\nfixture').toString('base64');
+ const client=await server(t,async(req,res)=>{
+ let raw='';for await(const chunk of req)raw+=chunk;
+ calls.push({key:req.headers['idempotency-key'],body:JSON.parse(raw)});
+ if(calls.length===1){res.writeHead(503,{'Retry-After':'0'});res.end('{}');}else res.end(JSON.stringify({id}));
+ });
+ await client.conversations.messages.create(id,{text:'',files:[{name:'documento.pdf',content_base64:content}]},{maxRetries:1,idempotencyKey:'pdf-key'});
+ assert.equal(calls.length,2);assert.deepEqual(calls[0],calls[1]);
+ assert.equal(Buffer.from(calls[0].body.files[0].content_base64,'base64').toString(),'%PDF-1.7\nfixture');
+});

@@ -81,7 +81,7 @@ export class Transport {
   private readonly credential: string;
   private readonly fetcher: typeof globalThis.fetch;
   constructor(options: ClientOptions) {
-    if (typeof process === 'undefined' || !process.versions?.node) throw new TypeError('Fazpi SDK v0.1 supports backend Node.js only.');
+    if (typeof process === 'undefined' || !process.versions?.node) throw new TypeError('Fazpi SDK supports backend Node.js only.');
     if (!options || typeof options.apiKey !== 'string' || !/^fz_sk_[0-9a-f]{64}$/.test(options.apiKey)) throw new TypeError('A valid server API key is required.');
     let base: URL;
     try { base = new URL(options.baseURL); } catch { throw new TypeError('A valid baseURL is required.'); }
@@ -112,7 +112,7 @@ export class Transport {
         if (scope.signal.aborted) throw options.signal?.aborted ? new AbortError('Request aborted.') : new TimeoutError('Request timed out.');
         try {
           const response = await this.fetcher(url, { method, redirect: 'manual', signal: scope.signal, headers: {
-            Authorization: `Bearer ${this.credential}`, Accept: stream ? 'text/event-stream' : 'application/json', 'X-Fazpi-SDK': 'typescript/0.1.0',
+            Authorization: `Bearer ${this.credential}`, Accept: stream ? 'text/event-stream' : 'application/json', 'X-Fazpi-SDK': 'typescript/0.2.0',
             ...(serialized === undefined ? {} : { 'Content-Type': 'application/json' }),
             ...(key === undefined ? {} : { 'Idempotency-Key': key }),
           }, ...(serialized === undefined ? {} : { body: serialized }) });
