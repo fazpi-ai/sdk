@@ -184,7 +184,10 @@ func (c *Client) request(ctx context.Context, method, path string, query url.Val
 		}
 		req.Header.Set("Authorization", "Bearer "+c.key)
 		req.Header.Set("Accept", "application/json")
-		req.Header.Set("X-Fazpi-SDK", "go/0.2.0")
+		if _, binary := out.(*downloadBytes); binary {
+			req.Header.Set("Accept", "application/octet-stream")
+		}
+		req.Header.Set("X-Fazpi-SDK", "go/0.3.0")
 		if stream {
 			req.Header.Set("Accept", "text/event-stream")
 		}
@@ -213,7 +216,12 @@ func (c *Client) request(ctx context.Context, method, path string, query url.Val
 				keep = true
 				return res, cancel, nil
 			}
-			raw, readErr := io.ReadAll(io.LimitReader(res.Body, c.limit+1))
+			limit := c.limit
+			_, binary := out.(*downloadBytes)
+			if binary && res.StatusCode >= 200 && res.StatusCode < 300 {
+				limit = 20 << 20
+			}
+			raw, readErr := io.ReadAll(io.LimitReader(res.Body, limit+1))
 			res.Body.Close()
 			if ctx.Err() != nil {
 				return nil, nil, ctx.Err()
@@ -221,9 +229,9 @@ func (c *Client) request(ctx context.Context, method, path string, query url.Val
 			if readErr != nil {
 				failure = &TransportError{readErr}
 				transient = true
-			} else if int64(len(raw)) > c.limit {
+			} else if int64(len(raw)) > limit {
 				return nil, nil, &ProtocolError{"response exceeds configured size limit"}
-			} else if !utf8.Valid(raw) {
+			} else if !utf8.Valid(raw) && !(binary && res.StatusCode >= 200 && res.StatusCode < 300) {
 				return nil, nil, &ProtocolError{"invalid UTF-8 response"}
 			} else if res.StatusCode < 200 || res.StatusCode >= 300 {
 				var envelope struct {
@@ -244,6 +252,10 @@ func (c *Client) request(ctx context.Context, method, path string, query url.Val
 				failure = &APIError{res.StatusCode, detail.Code, detail.Message, detail.RequestID, delay}
 				transient = retryStatus(res.StatusCode)
 			} else {
+				if target, ok := out.(*downloadBytes); ok {
+					*target = raw
+					return nil, nil, nil
+				}
 				if e = json.Unmarshal(raw, out); e != nil {
 					return nil, nil, &ProtocolError{"invalid JSON response"}
 				}
@@ -322,4 +334,20 @@ func (c *Client) CancelRun(ctx context.Context, id string) (Run, error) {
 	}
 	_, _, err := c.request(ctx, "POST", "/runs/"+id+"/cancel", nil, nil, "", &result, false)
 	return result, err
+}
+
+type downloadBytes []byte
+
+// DownloadFile returns up to 20 MiB of an assistant-published file. Both IDs are
+// checked by the API against the live application's conversation grants.
+func (c *Client) DownloadFile(ctx context.Context, conversationID, fileID string) ([]byte, error) {
+	if err := validID(conversationID); err != nil {
+		return nil, err
+	}
+	if err := validID(fileID); err != nil {
+		return nil, err
+	}
+	var out downloadBytes
+	_, _, err := c.request(ctx, "GET", "/conversations/"+conversationID+"/files/"+fileID, nil, nil, "", &out, false)
+	return []byte(out), err
 }

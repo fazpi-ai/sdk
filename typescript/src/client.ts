@@ -17,9 +17,17 @@ class Messages {
     return this.transport.request('GET', path, undefined, options, true, query);
   }
 }
+class Files {
+ constructor(private readonly transport:Transport){}
+ /** Download a published output file as bounded bytes; credentials stay on the backend. */
+ download(conversationID:string,fileID:string,options?:RequestOptions):Promise<Uint8Array>{
+  return this.transport.request('GET',`/conversations/${resourceID(conversationID)}/files/${resourceID(fileID)}`,undefined,options,true,undefined,false,true);
+ }
+}
 class Conversations {
+ readonly files:Files;
   readonly messages: Messages;
-  constructor(private readonly transport: Transport) { this.messages = new Messages(transport); }
+  constructor(private readonly transport: Transport) { this.messages = new Messages(transport); this.files=new Files(transport); }
   create(body: CreateConversation, options: RequestOptions = {}): Promise<Conversation> {
     return this.transport.request('POST', '/conversations', body, { ...options, idempotencyKey: operationKey(options.idempotencyKey) });
   }

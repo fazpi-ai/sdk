@@ -73,3 +73,18 @@ test('sends PDF-only messages and retains bytes on retry', async t => {
  assert.equal(calls.length,2);assert.deepEqual(calls[0],calls[1]);
  assert.equal(Buffer.from(calls[0].body.files[0].content_base64,'base64').toString(),'%PDF-1.7\nfixture');
 });
+
+test('downloads binary PDF bytes with authenticated prefix and typed errors',async t=>{
+ const pdf=Buffer.from([37,80,68,70,45,49,46,55,255,0,128]);let calls=0;
+ const client=await server(t,(req,res)=>{
+ calls++;assert.equal(req.url,`/v2/api/v1/conversations/${id}/files/${id}`);assert.equal(req.headers.authorization,`Bearer ${apiKey}`);assert.equal(req.headers.accept,'application/octet-stream');
+ if(calls===1){res.setHeader('Content-Type','application/pdf');res.end(pdf);}else{res.writeHead(404);res.end('{"error":{"code":"not_found","message":"missing"}}');}
+ });
+ assert.deepEqual(Buffer.from(await client.conversations.files.download(id,id)),pdf);
+ await assert.rejects(client.conversations.files.download(id,id),e=>e instanceof APIError&&e.status===404);
+ assert.throws(()=>client.conversations.files.download(id,'../file'),TypeError);
+});
+test('bounds binary downloads to 20 MiB',async()=>{
+ const client=new Fazpi({apiKey,baseURL:'https://example.invalid/api/v1',fetch:async()=>new Response(new Uint8Array(20*1024*1024+1))});
+ await assert.rejects(client.conversations.files.download(id,id),ProtocolError);
+});

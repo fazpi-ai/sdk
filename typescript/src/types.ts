@@ -4,6 +4,7 @@ export interface Agent { id: string; name: string }
 export interface Conversation { id: string; target: Target; created_at: string }
 export interface File { id: string; name: string; media_type: string; size: number }
 export interface Message {
+  run_id?: string;
   files?: File[];
   incomplete?: boolean;
   id: string;

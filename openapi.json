@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Fazpi public inference API",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "description": "Backend-only public inference API v0.1.0. API base includes /api/v1 and any deployment prefix. No browser credentials or remote browser control."
   },
   "servers": [
@@ -873,6 +873,143 @@
           }
         ]
       }
+    },
+    "/conversations/{conversation_id}/files/{file_id}": {
+      "get": {
+        "operationId": "downloadFile",
+        "summary": "Download an assistant-published file",
+        "description": "Requires a live server key and conversation grant. Files from another application/conversation and staged or user-only uploads are not accessible. Maximum 20 MiB.",
+        "security": [
+          {
+            "serverKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "conversation_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Original file bytes. Content-Disposition forces an attachment download; no storage URL or credential is exposed.",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            },
+            "headers": {
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Request failed; no private runtime details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request failed; no private runtime details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request failed; no private runtime details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request failed; no private runtime details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request failed; no private runtime details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Request failed; no private runtime details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request failed; no private runtime details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Request failed; no private runtime details.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -988,6 +1125,11 @@
             "items": {
               "$ref": "#/components/schemas/File"
             }
+          },
+          "run_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Run that published this message; useful for recovering all outputs from one run."
           }
         },
         "required": [

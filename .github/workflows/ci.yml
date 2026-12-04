@@ -22,7 +22,7 @@ jobs:
       - run: bash scripts/check-release.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: sdk-0.2.0-candidate
+          name: sdk-0.3.0-candidate
           path: |
             .release/*.tgz
             .release/npm-pack.json

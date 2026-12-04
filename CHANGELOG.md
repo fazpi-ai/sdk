@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0
+
+- Download assistant-published files with live conversation authorization and a 20 MiB bound.
+- Go `DownloadFile` and TypeScript `conversations.files.download` return the original binary bytes.
+- Message `run_id` supports collecting all outputs from a run, including file-only messages.
+- Requires the matching server update for output downloads.
+
 ## 0.2.0
 
 - Send up to five PDFs with a message, including file-only turns (10 MiB per PDF,

@@ -1,11 +1,11 @@
 # Fazpi SDK
 
-Official backend clients for the Fazpi API: **TypeScript/JavaScript on Node.js 20+** and **Go 1.23+**. Version **0.2.0**, MIT licensed.
+Official backend clients for the Fazpi API: **TypeScript/JavaScript on Node.js 20+** and **Go 1.23+**. Version **0.3.0**, MIT licensed.
 
 | Client | Install |
 | --- | --- |
-| TypeScript / JavaScript | `npm install @fazpi-ai/sdk@0.2.0` |
-| Go | `go get github.com/fazpi-ai/sdk/go@v0.2.0` |
+| TypeScript / JavaScript | `npm install @fazpi-ai/sdk@0.3.0` |
+| Go | `go get github.com/fazpi-ai/sdk/go@v0.3.0` |
 
 ## Supported features
 
@@ -150,4 +150,25 @@ run, err := client.CreateMessage(ctx, conversationID, fazpi.CreateMessageParams{
 Go encodes `Content` as standard base64 automatically. TypeScript expects standard
 base64 without a `data:` prefix. History and message events expose `files` metadata
 (`id`, `name`, `media_type`, `size`), never the private storage location or bytes.
-PDF support was introduced in v0.2.0 and requires the matching PDF-capable server.
+PDF upload support was introduced in v0.2.0 and requires the matching PDF-capable server.
+
+## Download generated files (0.3.0)
+
+Assistant messages in history and SSE include `files` metadata. Use each file ID
+and its conversation ID with the authenticated download method; never put the
+private API key or a storage URL in a browser. Downloads preserve the original
+bytes and are bounded to 20 MiB. Staged uploads, files from other conversations,
+and files outside the live application's grants return 404.
+
+```ts
+const bytes = await client.conversations.files.download(conversationID, file.id);
+// Proxy bytes to your frontend through its own authenticated session.
+```
+
+```go
+pdf, err := client.DownloadFile(ctx, conversationID, file.ID)
+```
+
+Use the message's `run_id` to collect all outputs from a run instead of taking
+only the latest conversation message. A run can publish several files, followed
+by a separate text message. Keep earlier files when processing later SSE events.

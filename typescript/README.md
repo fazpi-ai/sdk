@@ -1,6 +1,6 @@
 # @fazpi-ai/sdk
 
-TypeScript and JavaScript client for Node.js 20+. Version 0.2.0. No browser SDK or UI.
+TypeScript and JavaScript client for Node.js 20+. Version 0.3.0. No browser SDK or UI.
 
 ```js
 import { Fazpi } from '@fazpi-ai/sdk';
@@ -13,7 +13,7 @@ for await (const event of client.runs.stream(run.id)) {
 }
 ```
 
-Install with `npm install @fazpi-ai/sdk@0.2.0` or `pnpm add @fazpi-ai/sdk@0.2.0`. For the deployed API, use base URL `https://api.fazpi.ai/v2/api/v1`. Applications import the package by name; source-checkout examples use the local build.
+Install with `npm install @fazpi-ai/sdk@0.3.0` or `pnpm add @fazpi-ai/sdk@0.3.0`. For the deployed API, use base URL `https://api.fazpi.ai/v2/api/v1`. Applications import the package by name; source-checkout examples use the local build.
 
 Persist `conversation.id` and retrieve it in another process to continue without resending history. Both Go and Node clients use the same conversation IDs. For a group, use target type `group`.
 
@@ -27,7 +27,7 @@ Errors are typed: `APIError` includes status, code and requestID; `TransportErro
 
 See the repository root README and `RELEASING.md` for runnable Go/Node examples, tests, local API setup, limitations and verification evidence. The SDK is backend-only and requires an authorized Fazpi integration key.
 
-## PDF attachments (0.2.0)
+## PDF attachments (0.3.0)
 
 Send `files: [{ name: "documento.pdf", content_base64: pdf.toString("base64") }]`
 with `conversations.messages.create`. Up to five PDFs, 10 MiB per PDF and 20 MiB

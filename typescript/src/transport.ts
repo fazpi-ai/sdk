@@ -96,7 +96,7 @@ export class Transport {
     this.maxRetries = integer(options.maxRetries ?? 2, 0, 5, 'maxRetries');
     this.maxResponseBytes = integer(options.maxResponseBytes ?? 8 * 1024 * 1024, 1, 64 * 1024 * 1024, 'maxResponseBytes');
   }
-  async request<T>(method: string, path: string, body: unknown, options: RequestOptions = {}, safe = method === 'GET', query?: URLSearchParams, stream = false): Promise<T> {
+  async request<T>(method: string, path: string, body: unknown, options: RequestOptions = {}, safe = method === 'GET', query?: URLSearchParams, stream = false, binary = false): Promise<T> {
     const timeout = integer(options.timeoutMs ?? this.timeoutMs, 1, 3_600_000, 'timeoutMs');
     const retries = integer(options.maxRetries ?? this.maxRetries, 0, 5, 'maxRetries');
     const url = new URL(this.baseURL); url.pathname = this.baseURL.pathname + path;
@@ -112,7 +112,7 @@ export class Transport {
         if (scope.signal.aborted) throw options.signal?.aborted ? new AbortError('Request aborted.') : new TimeoutError('Request timed out.');
         try {
           const response = await this.fetcher(url, { method, redirect: 'manual', signal: scope.signal, headers: {
-            Authorization: `Bearer ${this.credential}`, Accept: stream ? 'text/event-stream' : 'application/json', 'X-Fazpi-SDK': 'typescript/0.2.0',
+            Authorization: `Bearer ${this.credential}`, Accept: stream ? 'text/event-stream' : binary ? 'application/octet-stream' : 'application/json', 'X-Fazpi-SDK': 'typescript/0.3.0',
             ...(serialized === undefined ? {} : { 'Content-Type': 'application/json' }),
             ...(key === undefined ? {} : { 'Idempotency-Key': key }),
           }, ...(serialized === undefined ? {} : { body: serialized }) });
@@ -124,6 +124,7 @@ export class Transport {
             handedOff = true;
             return { response, close: scope.close } as T;
           }
+          if(binary && response.ok) return await readBinary(response,20*1024*1024) as T;
           const text = await readLimited(response, this.maxResponseBytes);
           let value: any;
           try { value = JSON.parse(text); } catch { if (response.ok) throw new ProtocolError('API returned invalid JSON.'); }
@@ -148,4 +149,12 @@ export class Transport {
       }
     } finally { if (!handedOff) scope.close(); }
   }
+}
+
+async function readBinary(response:Response,limit:number):Promise<Uint8Array>{
+ if(!response.body)return new Uint8Array();
+ const reader=response.body.getReader();const chunks:Uint8Array[]=[];let total=0;
+ try{for(;;){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>limit){await reader.cancel();throw new ProtocolError('Download exceeds 20 MiB.');}chunks.push(value);}}
+ finally{reader.releaseLock();}
+ const result=new Uint8Array(total);let offset=0;for(const chunk of chunks){result.set(chunk,offset);offset+=chunk.byteLength;}return result;
 }

@@ -23,6 +23,7 @@ type File struct {
 	Size      int64  `json:"size"`
 }
 type Message struct {
+	RunID          string    `json:"run_id,omitempty"`
 	Files          []File    `json:"files,omitempty"`
 	Incomplete     bool      `json:"incomplete,omitempty"`
 	ID             string    `json:"id"`
